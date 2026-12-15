@@ -124,118 +124,69 @@ a:focus-visible, button:focus-visible, img:focus-visible {
     gap: 20px 40px;
 }
 
-.project-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* ── Glass filter buttons ──
-   A thick, clear glass pill. A thin rim of light runs round the edge
-   (brighter where it catches the light), and on hover a soft glow
-   follows the cursor and the rim light sweeps round. */
-@property --rim-angle {
-    syntax: "<angle>";
-    inherits: false;
-    initial-value: 200deg;
+/* ── Project filters: a segmented control with a liquid glass lens ──
+   A lens of clear glass sits over the selected filter. When you pick
+   another one it swells, springs across and bends the labels it passes
+   over, then settles. Positioned by script.js. */
+.project-filters {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #1f2d3d0f;
+    box-shadow: inset 0 1px 2px #1f2d3d12;
 }
 
 .filter-btn {
-    --mx: 50%;
-    --my: 50%;
-    --glow: 0;
     position: relative;
-    isolation: isolate;
-    padding: 9px 18px;
+    z-index: 2;
+    height: 32px;
+    padding: 0 15px;
     border: 0;
     border-radius: 999px;
-    background:
-        radial-gradient(70px 40px at var(--mx) var(--my), rgb(59 123 184 / calc(var(--glow) * .3)), transparent 70%),
-        linear-gradient(180deg, #ffffffa6 0%, #ffffff33 55%, #ffffff59 100%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
-    backdrop-filter: blur(12px) saturate(160%);
-    box-shadow:
-        inset 0 1px 1px #ffffffd9,          /* top bevel */
-        inset 0 -2px 4px #ffffff80,         /* light caught in the lower bevel */
-        inset 0 -8px 14px -8px #3b7bb82e,   /* thickness tint at the base */
-        0 1px 2px #1f2d3d14,
-        0 8px 18px -8px #1f2d3d40;          /* lift off the page */
-    color: var(--ink);
-    font: 500 12px/1 var(--sans);
-    letter-spacing: .01em;
+    background: none;
+    color: var(--quiet-ink);
+    font: 500 13px/1 var(--sans);
+    white-space: nowrap;
     cursor: pointer;
-    transition: --rim-angle .9s cubic-bezier(.3, .7, .3, 1), transform .2s cubic-bezier(.3, .7, .4, 1.4), box-shadow .2s, color .2s, --glow .3s;
+    transition: color .2s;
+    -webkit-tap-highlight-color: transparent;
 }
+.filter-btn:hover,
+.filter-btn[aria-pressed="true"] { color: var(--ink); }
+.project-filters.is-moving .filter-btn[aria-pressed="true"] { color: var(--quiet-ink); }
+.filter-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Rim light: a 1.25px ring, brightest at --rim-angle and on the opposite edge */
-.filter-btn::after {
-    content: "";
+.filter-lens {
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.25px;
-    background: conic-gradient(from var(--rim-angle),
-        #ffffff 0deg, #9cc5ec 40deg, #3b7bb859 95deg, #ffffff40 150deg,
-        #ffffffcc 180deg, #7fb2e3 220deg, #3b7bb840 280deg, #ffffff80 330deg, #ffffff 360deg);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    border-radius: 999px;
     pointer-events: none;
+    transform-origin: center;
 }
 
-/* Specular sheen across the upper half */
-.filter-btn::before {
-    content: "";
-    position: absolute;
-    inset: 2px 8px 52% 8px;
-    z-index: -1;
-    border-radius: 999px 999px 50% 50% / 999px 999px 100% 100%;
-    background: linear-gradient(180deg, #ffffffd9, #ffffff00);
-    opacity: .7;
-    pointer-events: none;
-    transition: opacity .2s;
-}
-
-@property --glow {
-    syntax: "<number>";
-    inherits: false;
-    initial-value: 0;
-}
-
-.filter-btn:hover {
-    --rim-angle: 380deg;
-    --glow: 1;
-    transform: translateY(-1px);
+/* Over the labels so it can bend them */
+.filter-lens {
+    z-index: 3;
+    background: #ffffff1f;
+    -webkit-backdrop-filter: blur(.4px) saturate(180%) brightness(1.04);
+    backdrop-filter: blur(.4px) saturate(180%) brightness(1.04);
     box-shadow:
-        inset 0 1px 1px #ffffff,
-        inset 0 -2px 4px #ffffff99,
-        inset 0 -8px 14px -8px #3b7bb84d,
-        0 2px 3px #1f2d3d14,
-        0 12px 24px -10px #3b7bb866;
+        inset 0 0 0 1px #ffffff99,
+        inset 1.5px 1.5px 1px -1px #ffffff,
+        inset -1.5px -1.5px 1px -1px #ffffffcc,
+        inset 0 -4px 8px -4px #1f2d3d1a,
+        0 4px 14px -4px #1f2d3d40,
+        0 1px 3px #1f2d3d1f;
 }
-.filter-btn:hover::before { opacity: 1; }
-
-.filter-btn:active {
-    transform: scale(.96);
-    box-shadow:
-        inset 0 1px 1px #ffffffb3,
-        inset 0 2px 6px #1f2d3d24,          /* pressed into the glass */
-        0 1px 2px #1f2d3d14;
+.project-filters.has-refraction .filter-lens {
+    -webkit-backdrop-filter: url(#filter-lens-refraction) saturate(180%) brightness(1.04);
+    backdrop-filter: url(#filter-lens-refraction) saturate(180%) brightness(1.04);
 }
-
-.filter-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-/* Selected: the glass fills with blue light */
-.filter-btn[aria-pressed="true"] {
-    color: #fff;
-    text-shadow: 0 1px 2px #1f2d3d4d;
-    background:
-        radial-gradient(70px 40px at var(--mx) var(--my), rgb(255 255 255 / calc(var(--glow) * .25)), transparent 70%),
-        linear-gradient(180deg, #8ebde8e6 0%, #4a88c4d9 55%, #3b7bb8e6 100%);
-    box-shadow:
-        inset 0 1px 1px #ffffffb3,
-        inset 0 -2px 5px #bfe0ff80,
-        inset 0 -10px 16px -10px #ffffff80,
-        0 1px 2px #1f2d3d26,
-        0 10px 22px -8px #3b7bb899;
-}
-.filter-btn[aria-pressed="true"]::before { opacity: .5; }
 
 .filter-btn[hidden] { display: none; }
 
@@ -571,7 +522,6 @@ video.lightbox-img { width: auto; height: 90vh; aspect-ratio: 9 / 16; background
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
     .project-row.is-filtered-in { animation: none; }
-    .filter-btn, .filter-btn:hover, .filter-btn:active { transition: none; transform: none; }
     .post-gallery.is-carousel > .carousel-embed { width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #000; }
 .carousel-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
 .carousel-thumb .thumb-video { display: grid; place-items: center; width: 114px; height: 64px; border-radius: 3px; background: #000; color: #fff; font-size: 20px; }
