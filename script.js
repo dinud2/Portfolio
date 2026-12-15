@@ -35,8 +35,167 @@ filterBtns.forEach(btn => {
     if (f !== 'all') btn.hidden = ![...projectRows].some(row => categoriesOf(row).includes(f));
 });
 
+// ── Liquid glass lens for the filters ──
+// A lens of clear glass sits over the selected filter. Choosing another
+// makes it swell, spring across and bend the labels beneath it. The edge refraction is ported from
+// github.com/bilalgursen/liquid-glass (MIT): a displacement map fed to
+// an SVG filter used as a backdrop-filter, which only Chromium supports.
+// Other browsers get the same motion with a plain glass lens.
+const filterLens = (() => {
+    const group = document.querySelector('.project-filters');
+    if (!group) return null;
+    const lens = document.createElement('span');
+    lens.className = 'filter-lens';
+    lens.setAttribute('aria-hidden', 'true');
+    group.append(lens);
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Refraction map
+    let feImage, feDisplace, mapKey = '';
+    if (navigator.userAgentData && CSS.supports('backdrop-filter', 'url(#a)')) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('width', '0');
+        svg.setAttribute('height', '0');
+        svg.style.position = 'absolute';
+        svg.innerHTML = '<filter id="filter-lens-refraction" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+            + '<feImage result="map" preserveAspectRatio="none" />'
+            + '<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" /></filter>';
+        document.body.append(svg);
+        feImage = svg.querySelector('feImage');
+        feDisplace = svg.querySelector('feDisplacementMap');
+        group.classList.add('has-refraction');
+    }
+
+    const smoothstep = (a, b, x) => {
+        const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+        return t * t * (3 - 2 * t);
+    };
+
+    function updateMap(width, height) {
+        if (!feImage) return;
+        const w = Math.max(1, Math.round(width)), h = Math.max(1, Math.round(height));
+        const key = `${w}x${h}`;
+        if (key === mapKey) return;
+        mapKey = key;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        const hx = w / 2, hy = h / 2, r = Math.min(hx, hy), strength = h * .45;
+        const offsets = new Float32Array(w * h * 2);
+        let max = 0;
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const px = x + .5 - hx, py = y + .5 - hy;
+                // Signed distance to the pill's edge
+                const dx = Math.abs(px) - (hx - r), dy = Math.abs(py) - (hy - r);
+                const d = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r;
+                const ratio = Math.min(Math.max(1 - Math.abs(d) / r, 0), 1);
+                const len = Math.max(Math.hypot(px, py), .0001);
+                const k = strength * ratio ** 8 * smoothstep(1.5, -.5, d);
+                const ox = -px / len * k, oy = -py / len * k;
+                offsets[(y * w + x) * 2] = ox;
+                offsets[(y * w + x) * 2 + 1] = oy;
+                max = Math.max(max, Math.abs(ox), Math.abs(oy));
+            }
+        }
+        const scale = Math.max(max * 2, 1);
+        const img = ctx.createImageData(w, h);
+        for (let i = 0; i < w * h; i++) {
+            img.data[i * 4] = Math.round((offsets[i * 2] / scale + .5) * 255);
+            img.data[i * 4 + 1] = Math.round((offsets[i * 2 + 1] / scale + .5) * 255);
+            img.data[i * 4 + 2] = 128;
+            img.data[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        feImage.setAttribute('href', canvas.toDataURL());
+        feImage.setAttribute('width', w);
+        feImage.setAttribute('height', h);
+        feDisplace.setAttribute('scale', scale);
+    }
+
+    // Springs: position and width follow the target with a little overshoot;
+    // swell grows the lens while it travels or is held down.
+    const s = { x: 0, w: 0, vx: 0, vw: 0, tx: 0, tw: 0, swell: 0, vs: 0 };
+    let pressing = false, frame = 0, last = 0;
+
+    function render() {
+        const stretch = Math.min(Math.abs(s.vx) / 2500, .22);
+        const grow = 1 + .16 * s.swell;
+        lens.style.width = `${s.w}px`;
+        lens.style.transform = `translateX(${s.x}px) scale(${grow * (1 + stretch)}, ${grow * (1 - stretch * .45)})`;
+    }
+
+    function tick(now) {
+        const dt = Math.min((now - last) / 1000, 1 / 30);
+        last = now;
+        const travelling = Math.abs(s.tx - s.x) > .4 || Math.abs(s.vx) > 8 || Math.abs(s.tw - s.w) > .4;
+        const swellTarget = pressing || travelling ? 1 : 0;
+        const spring = (pos, vel, target, k, c) => vel + (k * (target - pos) - c * vel) * dt;
+        s.vx = spring(s.x, s.vx, s.tx, 420, 26);
+        s.vw = spring(s.w, s.vw, s.tw, 420, 30);
+        s.vs = spring(s.swell, s.vs, swellTarget, 300, 24);
+        s.x += s.vx * dt;
+        s.w += s.vw * dt;
+        s.swell += s.vs * dt;
+        render();
+        if (!travelling && !pressing && s.swell < .02 && Math.abs(s.vs) < .05) {
+            Object.assign(s, { x: s.tx, w: s.tw, vx: 0, vw: 0, swell: 0, vs: 0 });
+            render();
+            group.classList.remove('is-moving');
+            frame = 0;
+            return;
+        }
+        frame = requestAnimationFrame(tick);
+    }
+
+    function animate() {
+        if (reduceMotion.matches) {
+            Object.assign(s, { x: s.tx, w: s.tw, swell: 0 });
+            render();
+            return;
+        }
+        group.classList.add('is-moving');
+        updateMap(s.tw, lens.offsetHeight);
+        if (!frame) {
+            last = performance.now();
+            frame = requestAnimationFrame(tick);
+        }
+    }
+
+    function target(btn) {
+        s.tx = btn.offsetLeft;
+        s.tw = btn.offsetWidth;
+    }
+
+    function snap() {
+        const btn = group.querySelector('.filter-btn[aria-pressed="true"]');
+        if (!btn) return;
+        target(btn);
+        Object.assign(s, { x: s.tx, w: s.tw, vx: 0, vw: 0 });
+        updateMap(s.tw, lens.offsetHeight);
+        render();
+    }
+
+    group.addEventListener('pointerdown', e => {
+        if (!e.target.closest('.filter-btn') || reduceMotion.matches) return;
+        pressing = true;
+        animate();
+    });
+    addEventListener('pointerup', () => { pressing = false; });
+    addEventListener('pointercancel', () => { pressing = false; });
+    addEventListener('resize', snap);
+    document.fonts?.ready.then(snap);
+    snap();
+
+    return { moveTo(btn) { target(btn); animate(); } };
+})();
+
 filterBtns.forEach(btn => btn.addEventListener('click', () => {
     const f = btn.dataset.filter;
+    filterLens?.moveTo(btn);
     if (btn.getAttribute('aria-pressed') === 'true') return;
     filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
     let shown = 0;
