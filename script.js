@@ -35,6 +35,13 @@ filterBtns.forEach(btn => {
     if (f !== 'all') btn.hidden = ![...projectRows].some(row => categoriesOf(row).includes(f));
 });
 
+// Glass buttons: the inner glow follows the cursor
+filterBtns.forEach(btn => btn.addEventListener('pointermove', e => {
+    const r = btn.getBoundingClientRect();
+    btn.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    btn.style.setProperty('--my', `${e.clientY - r.top}px`);
+}));
+
 filterBtns.forEach(btn => btn.addEventListener('click', () => {
     const f = btn.dataset.filter;
     if (btn.getAttribute('aria-pressed') === 'true') return;
