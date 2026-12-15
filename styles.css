@@ -101,7 +101,6 @@ a:focus-visible, button:focus-visible, img:focus-visible {
     font: 400 18px/1.48 var(--serif);
 }
 
-.lede-follow-up { margin-top: 16px; }
 
 /* ── Sections ── */
 .section { padding: 95px 0 110px; }
