@@ -251,7 +251,12 @@ a:focus-visible, button:focus-visible, img:focus-visible {
 .project-media [role="button"] { cursor: zoom-in; }
 .project-media > :only-child { grid-column: 1 / -1; }
 .project-media:not(.is-wide) img, .project-media video { aspect-ratio: 3 / 4; object-fit: cover; }
+.audio-spectrum-detail { display: block; margin: 12px 0 0; }
+.audio-spectrum-detail video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+.audio-spectrum-detail + .post-body { margin-top: 12px; }
 .project-media.is-wide img { aspect-ratio: 4 / 3; object-fit: cover; object-position: left top; }
+.project-media.audio-spectrum-preview video { aspect-ratio: 3 / 2; object-fit: cover; }
+.project-media.flight-controller-preview video { aspect-ratio: 4 / 3; object-fit: cover; object-position: center 68%; }
 
 /* ── Project pages ── */
 .post { max-width: 760px; padding: 72px 0 96px; }

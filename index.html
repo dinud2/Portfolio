@@ -60,14 +60,28 @@
                     <h2 id="projects-title">Projects</h2>
                     <div class="project-filters" role="group" aria-label="Filter projects by category">
                         <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
-                        <button class="filter-btn" type="button" data-filter="firmware" aria-pressed="false">Firmware</button>
+                        <button class="filter-btn" type="button" data-filter="embedded" aria-pressed="false">Embedded</button>
                         <button class="filter-btn" type="button" data-filter="software" aria-pressed="false">Software</button>
                         <button class="filter-btn" type="button" data-filter="pcb" aria-pressed="false">PCB</button>
                     </div>
                 </div>
                 <div class="row-list">
 
-                    <article class="project-row reveal" data-category="firmware software">
+                    <article class="project-row reveal" data-category="embedded">
+                        <div class="project-details">
+                            <h3 class="project-title"><a href="projects/audio-spectrum-analyzer.html">FPGA Audio Spectrum Analyzer</a></h3>
+                            <p class="project-meta">Verilog · FPGA · Discrete Fourier Transform</p>
+                            <p class="project-description">A real-time audio spectrum analyzer on a DE1-SoC FPGA. A Discrete Fourier Transform written in Verilog analyzes incoming sound across 255 frequencies and shows it as five frequency bands.</p>
+                            <div class="project-links">
+                                <a class="project-link" href="projects/audio-spectrum-analyzer.html">Read more</a>
+                            </div>
+                        </div>
+                        <div class="project-media audio-spectrum-preview">
+                            <video src="media/audio-spectrum-preview.mp4" poster="media/web/audio_spectrum_1.webp" width="900" height="610" muted loop playsinline autoplay tabindex="0" role="button" aria-label="Cropped close-up of the spectrum analyzer display responding to sound"></video>
+                        </div>
+                    </article>
+
+                    <article class="project-row reveal" data-category="embedded software">
                         <div class="project-details">
                             <h3 class="project-title"><a href="projects/squint.html">Squint</a></h3>
                             <p class="project-meta">QNX (RTOS) · OpenCV · Raspberry Pi 5</p>
@@ -84,7 +98,7 @@
                         </div>
                     </article>
 
-                    <article class="project-row reveal" data-category="firmware">
+                    <article class="project-row reveal" data-category="embedded">
                         <div class="project-details">
                             <h3 class="project-title"><a href="projects/flight-controller.html">Flight controller test stand</a></h3>
                             <p class="project-meta">ESP32 · MPU6050 · PID control</p>
@@ -94,9 +108,8 @@
                                 <a class="project-link" href="https://github.com/dinud2/Pitch-Axis-Stabilization-loop" target="_blank" rel="noopener noreferrer">View on GitHub</a>
                             </div>
                         </div>
-                        <div class="project-media">
+                        <div class="project-media flight-controller-preview">
                             <video src="media/pitch_demo.mp4" poster="media/web/pitch_1.webp" width="720" height="1280" muted loop playsinline autoplay tabindex="0" role="button" aria-label="The arm returning to level after a disturbance"></video>
-                            <img src="media/web/pitch_1.webp" width="540" height="960" loading="lazy" tabindex="0" role="button" alt="Pitch-axis rig: the arm level on its stand, ESP32 and MPU6050 wired to a laptop running the serial plot" />
                         </div>
                     </article>
 
