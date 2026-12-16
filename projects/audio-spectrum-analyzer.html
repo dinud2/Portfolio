@@ -5,13 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light" />
     <meta name="description" content="A real-time FPGA spectrum analyzer built for an ECE241 final project." />
-    <title>Audio Spectrum Analyzer — Dinu Dassanayake</title>
+    <title>FPGA Audio Spectrum Analyzer — Dinu Dassanayake</title>
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Dinu Dassanayake" />
-    <meta property="og:title" content="Audio Spectrum Analyzer — Dinu Dassanayake" />
+    <meta property="og:title" content="FPGA Audio Spectrum Analyzer — Dinu Dassanayake" />
     <meta property="og:description" content="A real-time FPGA spectrum analyzer built for an ECE241 final project." />
     <meta property="og:url" content="https://dinud2.github.io/Portfolio/projects/audio-spectrum-analyzer.html" />
     <meta property="og:image" content="https://dinud2.github.io/Portfolio/media/web/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Dinu Dassanayake in the UofT Formula Racing car" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../media/favicon.svg?v=4" type="image/svg+xml" />
     <link rel="icon" href="../media/favicon-32.png?v=4" type="image/png" sizes="32x32" />
@@ -47,15 +50,28 @@
                 </div>
             </header>
             <div class="project-media audio-spectrum-detail">
-                <video src="../media/audio-spectrum-preview.mp4" width="900" height="610" muted loop playsinline autoplay tabindex="0" role="button" aria-label="Close-up of the spectrum analyzer display responding to sound"></video>
+                <video src="../media/audio-spectrum-preview.mp4" poster="../media/web/audio_spectrum_1.webp" width="900" height="610" muted loop playsinline autoplay tabindex="0" role="button" aria-label="Close-up of the spectrum analyzer display responding to sound"></video>
             </div>
             <div class="post-body">
                 <h2>How it works:</h2>
                 <p>I implemented a Discrete Fourier Transform in Verilog that analyzes each short audio sample (about 10 milliseconds) against 255 frequencies. Each clip requires roughly 130,000 calculations, so I designed a shared circuit to compute across all frequencies. The results are grouped into five frequency bands for display. The analysis runs as FPGA logic, without a processor doing the audio processing.</p>
             </div>
         </article>
+
+        <nav class="container post-pager" aria-label="More projects">
+            <a class="is-next" href="squint.html"><span>Next &rarr;</span><strong>Squint</strong></a>
+        </nav>
     </main>
     <footer class="footer"><div class="container footer-inner"><span>TORONTO, ON</span><a href="#top">Back to top</a><span>2026</span></div></footer>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image" hidden>
+        <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close">&times;</button>
+        <button class="lightbox-nav is-prev" id="lightbox-prev" type="button" aria-label="Previous image">&#8249;</button>
+        <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+        <video class="lightbox-img" id="lightbox-video" muted loop playsinline controls hidden></video>
+        <button class="lightbox-nav is-next" id="lightbox-next" type="button" aria-label="Next image">&#8250;</button>
+    </div>
+
 <script src="../script.js"></script>
 </body>
 </html>

@@ -251,9 +251,6 @@ a:focus-visible, button:focus-visible, img:focus-visible {
 .project-media [role="button"] { cursor: zoom-in; }
 .project-media > :only-child { grid-column: 1 / -1; }
 .project-media:not(.is-wide) img, .project-media video { aspect-ratio: 3 / 4; object-fit: cover; }
-.post-gallery > video { aspect-ratio: 16 / 9; object-fit: cover; }
-.post-gallery:not(.is-carousel) { margin-top: 12px; }
-.post-gallery:not(.is-carousel) + .post-body { margin-top: 12px; }
 .audio-spectrum-detail { display: block; margin: 12px 0 0; }
 .audio-spectrum-detail video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
 .audio-spectrum-detail + .post-body { margin-top: 12px; }
